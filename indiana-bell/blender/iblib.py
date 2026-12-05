@@ -559,6 +559,17 @@ def hand_world(ch, side, frame, world_loc):
     hand_to(ch, side, frame, loc)
 
 
+def far_arm(ch, side):
+    """Hide the arm on the far side of a character seen in profile: tuck the hand behind the hip and
+    leave the arm out of the render, so no second arm shows on the near side."""
+    sx = 1 if side == "L" else -1
+    hand_to(ch, side, 1, (sx * 0.16, 0.14, 0.62))
+    for part in ("_shoulder", "_upper", "_fore", "_cuff", "_hand"):
+        o = bpy.data.objects.get(ch.name + part + side)
+        if o:
+            o.hide_render = True
+
+
 def pole_to(ch, side, frame, loc):
     p = ch.pole[side]
     p.location = loc

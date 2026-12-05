@@ -267,10 +267,9 @@ def s10(frames, t0):
     op = L.character("op", shirt="#4f7f86", skirt="#5a4636", female=True, tie=None, hair="#4a2f1e",
                      headset=True, at=(0.15, -0.25, 0), rot=165)
     # left hand on the headset earpiece, right hand works the cords
-    L.hand_world(op, "L", 1, Vector((0.45, 0.35, 1.04)))
-    L.pole_to(op, "L", 1, (0.6, 0.1, 0.55))
-    L.pole_to(op, "R", 1, (-0.6, 0.35, 0.5))
-    plug_home = [Vector((-0.35, 0.3, 1.05)), Vector((-0.2, 0.3, 1.05))]
+    L.far_arm(op, "R")
+    L.pole_to(op, "L", 1, (0.6, 0.35, 0.5))
+    plug_home = [Vector((-0.45, 0.3, 1.05)), Vector((-0.3, 0.3, 1.05))]
     jack_a, jack_b = jacks[3 * 12 + 3], jacks[4 * 12 + 6]
     seq = [(1, plug_home[0], None), (16, plug_home[0], 0), (40, jack_a + Vector((0, -0.12, 0)), 0),
            (50, jack_a + Vector((0, -0.06, 0)), 0), (60, jack_a + Vector((0, -0.06, 0)), None),
@@ -278,7 +277,7 @@ def s10(frames, t0):
            (126, jack_b + Vector((0, -0.06, 0)), 1), (frames, jack_b + Vector((0, -0.09, -0.02)), None)]
     for f, p, _ in seq:
         if f <= frames:
-            L.hand_world(op, "R", f, p)
+            L.hand_world(op, "L", f, p)
     plugs = []
     for i in range(2):
         pl = L.empty("plug%d" % i)
@@ -296,7 +295,7 @@ def s10(frames, t0):
             q = Vector((0, 0, 1)).rotation_difference(Vector((0, 1, 0)))
             if f >= g1:
                 return Matrix.Translation(seat[i]) @ q.to_matrix().to_4x4()
-            hm = L.hand_matrix(op, "R").translation
+            hm = L.hand_matrix(op, "L").translation
             k = min(1.0, (f - g0) / 12.0)
             return Matrix.Translation(hm) @ Quaternion().slerp(q, k).to_matrix().to_4x4()
         return fn
@@ -354,12 +353,16 @@ def basement(frames):
     return rig, col, beam, w1, w2
 
 
+def near_far(w):
+    """The worker on the left faces +X (his left arm is toward the camera), the one on the right faces -X."""
+    return ("L", "R") if w.name in ("w1", "cw1") else ("R", "L")
+
+
 def grip_beam(w, beam, frames, sign, reach=0.95):
-    """Both hands on the beam end nearest this worker (sign -1 left end, +1 right end)."""
-    for side, dy in (("L", -0.12), ("R", 0.12)) if sign < 0 else (("L", 0.12), ("R", -0.12)):
-        def fn(f, side=side, dy=dy):
-            return beam.matrix_world @ Vector((sign * reach, dy - 0.03, 0.02))
-        follow_hand(w, side, frames, fn)
+    """The near hand holds the beam end; the far arm is hidden behind the body."""
+    near, far = near_far(w)
+    L.far_arm(w, far)
+    follow_hand(w, near, frames, lambda f: beam.matrix_world @ Vector((sign * reach, -0.14, 0.02)))
 
 
 def bs_cam(frames, x0=0.0, x1=0.0):
@@ -441,8 +444,8 @@ def s13(frames, t0):
     L.key(w2.root, 78, loc=(2.3, -0.4, 0), rot=(0, 0, 90))
     L.key(w2.root, 118, loc=(1.35, -0.4, 0), rot=(0, 0, 90))
     L.walk_cycle(w2, 78, 118)
-    follow_hand(w2, "L", frames, lambda f: cart.matrix_world @ Vector((0.82, -0.12, 0.38)))
-    follow_hand(w2, "R", frames, lambda f: cart.matrix_world @ Vector((0.82, 0.12, 0.38)))
+    L.far_arm(w2, "L")
+    follow_hand(w2, "R", frames, lambda f: cart.matrix_world @ Vector((0.82, -0.12, 0.38)))
     L.bone_rot(w2, "chest", 1, x=-25)
     bs_cam(frames)
 
@@ -470,10 +473,8 @@ def s14(frames, t0):
         L.walk_cycle(w, 10, frames - 4, period=22, amp=14)
     L.set_interp(rig, "LINEAR")
     # worker one pushes the beam, worker two guides it
-    follow_hand(w1, "L", frames, lambda f: beam.matrix_world @ Vector((-1.12, -0.12, 0.02)))
-    follow_hand(w1, "R", frames, lambda f: beam.matrix_world @ Vector((-1.12, 0.12, 0.02)))
-    follow_hand(w2, "L", frames, lambda f: beam.matrix_world @ Vector((1.12, 0.12, 0.02)))
-    follow_hand(w2, "R", frames, lambda f: beam.matrix_world @ Vector((1.12, -0.12, 0.02)))
+    grip_beam(w1, beam, frames, -1, reach=1.12)
+    grip_beam(w2, beam, frames, +1, reach=1.12)
     L.bone_rot(w1, "chest", 1, x=-18)
     bs_cam(frames, 0.0, 0.6)
 
@@ -671,10 +672,10 @@ def s17(frames, t0):
     L.key(sleeve, meet + 2, loc=(0.32, 0.2, 1.02))
     L.key(sleeve, meet + 28, loc=(0.0, 0.2, 1.02))
     L.key(sleeve, frames, loc=(0.0, 0.2, 0.98))
-    follow_hand(w1, "R", frames, lambda f: ea.matrix_world @ Vector((-0.06, -0.05, -0.02)))
-    follow_hand(w1, "L", frames, lambda f: ea.matrix_world @ Vector((-0.2, 0.0, -0.03)))
-    follow_hand(w2, "L", frames, lambda f: eb.matrix_world @ Vector((0.06, -0.05, -0.02)))
-    follow_hand(w2, "R", frames, lambda f: eb.matrix_world @ Vector((0.2, 0.0, -0.03)))
+    L.far_arm(w1, "R")
+    L.far_arm(w2, "L")
+    follow_hand(w1, "L", frames, lambda f: ea.matrix_world @ Vector((-0.1, -0.05, -0.02)))
+    follow_hand(w2, "R", frames, lambda f: eb.matrix_world @ Vector((0.1, -0.05, -0.02)))
     for w in (w1, w2):
         L.bone_rot(w, "head", 1, x=14)
         L.bone_rot(w, "chest", 1, x=-8)

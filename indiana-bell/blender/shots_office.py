@@ -229,8 +229,8 @@ def s03(frames, t0):
     root = clerk.root
     L.key(root, 1, rot=(0, 0, CLERK_ROT))
     L.key(root, 30, rot=(0, 0, CLERK_ROT))
-    L.key(root, 75, rot=(0, 0, CLERK_ROT - 55))
-    L.key(root, frames, rot=(0, 0, CLERK_ROT - 60))
+    L.key(root, 75, rot=(0, 0, CLERK_ROT - 30))
+    L.key(root, frames, rot=(0, 0, CLERK_ROT - 35))
     L.bone_rot(clerk, "head", 1, x=-6)
     L.bone_rot(clerk, "head", 60, x=-8, z=-25)
     L.bone_rot(clerk, "head", 100, x=-4, z=-35)
