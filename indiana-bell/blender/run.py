@@ -51,7 +51,9 @@ def main():
     if mode == "proof":
         L.setup(frames, 540, 960, samples=6)
     else:
-        L.setup(frames, 540, 960, samples=10)
+        L.setup(frames, 540, 960, samples=5)
+        bpy.context.scene.cycles.max_bounces = 0
+        bpy.context.scene.render.use_persistent_data = True
     registry()[shot](frames, t0)
     sc = bpy.context.scene
     sc.frame_start, sc.frame_end = 1, frames
