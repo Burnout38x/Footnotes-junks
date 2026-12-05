@@ -57,7 +57,7 @@ def main():
     write_ass(ass)
     cmd = ["ffmpeg", "-y", "-v", "error", "-framerate", "24", "-i", os.path.join(seq, "%06d.png"), "-i", orig,
            "-filter_complex", "[0:v]scale=1080:1920:flags=lanczos,subtitles=%s[v]" % ass,
-           "-map", "[v]", "-map", "1:a", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
+           "-map", "[v]", "-map", "1:a", "-c:v", "libx264", "-crf", "24", "-preset", "medium",
            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", out]
     subprocess.check_call(cmd)
     print("wrote", out)
